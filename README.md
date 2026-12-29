@@ -1,8 +1,6 @@
-#Perl-Web-Images
+# Perl-Web-Images
 
-#
-# Instructions for resize_images.pl
-#
+## Instructions for resize_images.pl
 
 This script was made on Ubuntu Linux
 
@@ -12,17 +10,17 @@ Try this script ( resize_images.pl ) to resize your jpg and png images and bring
 
 Run this script before the perl-cgi-images.pl cgi script whose instructions are listed below... 
 
-Place the images ( jpg png ) you would like to display in a public folder such as the following...
+Place your photos (JPG, JPEG, PNG) and videos (MOV, MP4, WebM) in a public folder such as the following...
 
     /var/www/MySite.net/public_html/MyDirectory
 
-Then place the resize_images.pl script in the same directory as your images
+Then place resize_images.pl in the same directory as your media.
 
-You will need to install imagemagick for this script to run
+Install ImageMagick for photo thumbnails and FFmpeg for video posters. You can omit FFmpeg if you don't need posters.
 
-To install imagemagick on Ubuntu / Debian Linux try the following...
+On Ubuntu or Debian Linux try the following...
 
-      $ sudo apt install imagemagick 
+    $ sudo apt install imagemagick ffmpeg
 
 You can also build from source... see  https://imagemagick.org for instructions.
 
@@ -30,19 +28,17 @@ Try the following after installing imagemagick to see if your image type is supp
 
         $ identify -version
 
-When run, this script (resize_images.pl) will create or overwrite thumb images named "thumb_*"
+Run the script from the public folder with permission to write there.
 
-Run the following command to create thumbnails (May require sudo)
- 
-    $ sudo ./resize_images.pl 
+    $ cd /var/www/MySite.net/public_html/MyDirectory
+    $ perl resize_images.pl
 
-If it works you will see a generated list of image files converted to thumbnails
+The script visits subdirectories and writes 400-pixel-high previews beside the originals. Reserve these names for generated files because the script overwrites them on each run.
 
-It can take a few seconds per photo to process the image to a thumbnail.
+- Photos larger than 1,000,000 bytes get a thumbnail such as `thumb_trip.jpg`.
+- Videos of any size get a JPEG of the first frame. The poster for `trip.MOV` is `poster_trip.MOV.jpg` so that `trip.mp4` can have its own poster.
 
-#
-# Instructions for perl-cgi-images.pl
-#
+## Instructions for perl-cgi-images.pl
 
 Try a demonstration of the cgi script here...[https://joelrader.net/cgi-bin/backgrounds/?sheet=1]
 
@@ -52,15 +48,13 @@ Very good for sharing photos with family and friends.
 
 This script requires a web server with a cgi-bin that runs Perl.  
 
-Place your images ( jpg png ) in a public directory (as mentioned earlier) on your server that has public http access such as /var/www/YourSite.net/public_html/YourDirectory and run the resize_images.pl script.
+Set `$gallery_dir` and `$gallery_url` in perl-cgi-images.pl to the same public folder on disk and on the web. You can also set the CGI environment variables `GALLERY_DIR` and `GALLERY_URL`. For example, the directory above would correspond to `https://MySite.net/MyDirectory`.
 
 You may have to change permissions on image files with something like..
 
     $ sudo chmod 744 *.JPG
 
-Images to be displayed will be sorted alphanumerically with six images per sheet/page as the current setting. (You can change this number if you would like.)
-
-Arrange photo file names alphanumerically to determine display order when running this script.
+The gallery sorts photos and videos together by their original paths, ignoring case. Each takes one of the six places per sheet. To change the number, edit `$per_sheet`.
 
 Give execute permission to the perl script.
 
@@ -74,8 +68,10 @@ See notes and other instructions in the Perl script.
 
 Change html to taste and change Copyright/Copyleft to your own site.
 
-This script will display thumbnail images having the text "thumb_" in the filename.
+Click a photo thumbnail to view the full-sized original.
 
-Use the resize_images.pl script with the instructions above to generate resized images and change image file size and rename img file with "thumb_" filename.
+The gallery lists all MOV, MP4 and WebM files in the public folder and its subdirectories, even when a poster is missing. The player uses the original video without transcoding. If your browser doesn't support the container or codec, use **Open original video** to access the file directly.
 
-When viewing the page the thumbnails are displayed. if you would like to see the full sized original file, click on a thumbnail.
+## Tests
+
+Run `prove -v t` from the repository root. The poster generation test uses FFmpeg and skips when it is unavailable.
